@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — Télépaiement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-body">
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="login-brand">
+            <span class="brand-mark">◈</span>
+            <span class="brand-name">Télépaiement</span>
+        </div>
+        <h1>Connexion</h1>
+        <p class="login-sub">Accès réservé aux opérateurs de la banque.</p>
+
+        <div th:if="${param.error}" class="alert alert-ko" style="margin-bottom:1.1rem">
+            <span class="alert-icon">✕</span>
+            <span>Identifiant ou mot de passe incorrect.</span>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="form">
+            <div class="field">
+                <label for="username">Identifiant</label>
+                <input type="text" id="username" name="username" required autofocus autocomplete="username" placeholder="admin">
+            </div>
+            <div class="field">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Se connecter</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

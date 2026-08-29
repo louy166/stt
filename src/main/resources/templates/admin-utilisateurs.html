@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-layout :: head('Administration — Télépaiement')}"></head>
+<body>
+<nav th:replace="~{fragments/admin-layout :: navbar('utilisateurs')}"></nav>
+
+<main class="container">
+    <header class="page-head">
+        <p class="eyebrow">Administration</p>
+        <h1>Utilisateurs</h1>
+        <p class="lede">Créez les comptes des opérateurs et attribuez à chacun son rôle (ajout, paiement, ou les deux).</p>
+    </header>
+
+    <div th:if="${succes}" class="alert alert-ok">
+        <span class="alert-icon">✓</span><span th:text="${succes}">ok</span>
+    </div>
+    <div th:if="${erreur}" class="alert alert-ko">
+        <span class="alert-icon">✕</span><span th:text="${erreur}">erreur</span>
+    </div>
+
+    <section class="panel form-panel">
+        <div class="panel-head"><h2>Ajouter un utilisateur</h2></div>
+        <form th:action="@{/admin/utilisateurs}" method="post" class="form">
+            <div class="row">
+                <div class="field">
+                    <label for="username">Identifiant</label>
+                    <input type="text" id="username" name="username" required autocomplete="off" placeholder="agent_dupont">
+                </div>
+                <div class="field">
+                    <label for="nomComplet">Nom complet</label>
+                    <input type="text" id="nomComplet" name="nomComplet" placeholder="Ahmed Dupont">
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••">
+                </div>
+                <div class="field">
+                    <label for="role">Rôle</label>
+                    <select id="role" name="role" class="fld" required>
+                        <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.libelle}">rôle</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Créer l'utilisateur</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Utilisateurs existants</h2>
+            <span class="count" th:text="${#lists.size(utilisateurs)} + ' compte(s)'">0</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom complet</th>
+                    <th>Rôle</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${utilisateurs}">
+                    <td class="mono" th:text="${u.username}">—</td>
+                    <td th:text="${u.nomComplet}">—</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${u.role.name() == 'ADMIN' ? 'type-payment' : (u.role.name() == 'PAIEMENT' ? 'st-executed' : (u.role.name() == 'AJOUT' ? 'type-account' : 'st-validee'))}"
+                              th:text="${u.role.libelle}">rôle</span>
+                    </td>
+                    <td>
+                        <form th:action="@{'/admin/utilisateurs/' + ${u.id} + '/supprimer'}" method="post"
+                              th:if="${u.username != 'admin'}" onsubmit="return confirm('Supprimer cet utilisateur ?')">
+                            <button type="submit" class="btn btn-ghost">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

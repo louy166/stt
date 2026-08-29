@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titre}">Télépaiement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar(active)" class="topbar">
+    <a th:href="@{/consultation}" class="brand">
+        <span class="brand-mark">◈</span>
+        <span class="brand-name">Télépaiement</span>
+    </a>
+    <div class="nav-links">
+        <a th:href="@{/consultation}" th:classappend="${active=='consultation'} ? 'active' : ''">Consultation</a>
+        <a th:href="@{/comptes/nouveau}" th:if="${canAjout}" th:classappend="${active=='compte'} ? 'active' : ''">Ajouter un compte</a>
+        <a th:href="@{/paiements/nouveau}" th:if="${canPaiement}" th:classappend="${active=='paiement'} ? 'active' : ''">Paiement</a>
+        <a th:href="@{/fichiers}" th:classappend="${active=='fichier'} ? 'active' : ''">Générer le fichier</a>
+    </div>
+    <div class="nav-user">
+        <span class="nav-username" th:if="${currentUser}" th:text="${currentUser}">user</span>
+        <a th:href="@{/logout}" class="nav-logout">Déconnexion</a>
+    </div>
+</nav>
+
+</body>
+</html>

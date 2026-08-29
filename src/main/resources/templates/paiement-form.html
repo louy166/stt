@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Paiement — Télépaiement')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('paiement')}"></nav>
+
+<main class="container">
+    <header class="page-head">
+        <p class="eyebrow">Exécution des ordres de paiement</p>
+        <h1>Paiement</h1>
+        <p class="lede">Les notifications de <strong>paiement (PAYMENT)</strong> reçues de STT apparaissent ici. Cliquez sur une ligne « à décider » pour <strong>exécuter</strong> ou <strong>rejeter</strong>.</p>
+    </header>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Paiements à traiter (en attente)</h2>
+            <span class="count" th:text="${#lists.size(notifications)} + ' notification(s)'">0</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Raison sociale</th>
+                    <th class="num">Montant</th>
+                    <th>Statut</th>
+                    <th>Réf. banque / motif</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="n : ${notifications}" class="row-clic" onclick="ouvrirModal(this)"
+                    th:classappend="${n.pending} ? 'pending-row' : ''"
+                    th:attr="data-tx=${n.transactionId},
+                             data-type=${n.type},
+                             data-pending=${n.pending},
+                             data-date=${n.date != null ? #temporals.format(n.date,'dd/MM/yyyy HH:mm') : ''},
+                             data-statut=${n.statut},
+                             data-nom=${n.taxPayerLegalName},
+                             data-nif=${n.nif},
+                             data-iban=${n.taxPayerIban},
+                             data-tel=${n.taxPayerPhoneNumber},
+                             data-ntd=${n.ntd},
+                             data-montant=${n.montantFormate},
+                             data-bank=${n.transactionIdBank},
+                             data-motif=${n.rejectionReasonCode != null ? (n.rejectionReasonCode + ' · ' + n.motifLibelle) : ''}">
+                    <td class="mono" th:text="${n.transactionId}">PAY</td>
+                    <td th:text="${n.taxPayerLegalName}">—</td>
+                    <td class="num mono" th:text="${n.montantFormate != null} ? ${n.montantFormate} : '—'">—</td>
+                    <td>
+                        <span class="badge" th:classappend="'st-' + ${#strings.toLowerCase(n.statut)}" th:text="${n.statut}">—</span>
+                        <span th:if="${n.pending}" class="tag-todo">à décider</span>
+                    </td>
+                    <td class="mono" th:text="${n.statut == 'EXECUTED'} ? ${n.transactionIdBank} : (${n.rejectionReasonCode != null} ? (${n.rejectionReasonCode} + ' · ' + ${n.motifLibelle}) : '—')">—</td>
+                    <td class="muted chevron">›</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(notifications)}">
+                    <td colspan="6" class="empty">Aucun paiement en attente. Tout est traité.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/notif :: modal(${motifs})}"></div>
+</body>
+</html>

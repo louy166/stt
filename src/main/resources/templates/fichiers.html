@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Générer le fichier — Télépaiement')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('fichier')}"></nav>
+
+<main class="container">
+    <header class="page-head">
+        <p class="eyebrow">Traitement par lot</p>
+        <h1>Générer le fichier</h1>
+        <p class="lede">Regroupe dans un fichier les transactions qui ne sont pas encore générées.</p>
+    </header>
+
+    <div th:if="${message}" class="alert" th:classappend="${resultatOk} ? 'alert-ok' : 'alert-ko'">
+        <span class="alert-icon" th:text="${resultatOk} ? '✓' : '✕'">✓</span>
+        <span th:text="${message}">Résultat</span>
+    </div>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Fichiers générés</h2>
+            <form th:action="@{/fichiers/generer}" method="post">
+                <button type="submit" class="btn btn-primary">Générer le fichier</button>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nom du fichier</th>
+                    <th class="num">Transactions</th>
+                    <th>Date de génération</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="f : ${fichiers}">
+                    <td class="mono" th:text="${f.nom}">fichier.csv</td>
+                    <td class="num" th:text="${f.nombreTransactions}">0</td>
+                    <td class="muted" th:text="${#temporals.format(f.dateGeneration,'dd/MM/yyyy HH:mm')}">—</td>
+                    <td><a class="btn btn-ghost" th:href="@{'/fichiers/' + ${f.id} + '/telecharger'}">Télécharger</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(fichiers)}">
+                    <td colspan="4" class="empty">Aucun fichier généré. Cliquez sur « Générer le fichier » pour traiter les transactions en attente.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Consultation — Télépaiement')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('consultation')}"></nav>
+
+<main class="container">
+    <header class="page-head">
+        <p class="eyebrow">Suivi des opérations</p>
+        <h1>Consultation</h1>
+        <p class="lede">Suivi des opérations qui vous concernent.</p>
+    </header>
+
+    <section class="panel" th:if="${canAjout}">
+        <div class="panel-head">
+            <h2>Demandes d'ajout de compte</h2>
+            <span class="count" th:text="${#lists.size(demandes)} + ' demande(s)'">0</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Raison sociale</th>
+                    <th>NIF</th>
+                    <th>IBAN</th>
+                    <th>Décision</th>
+                    <th>Motif de rejet</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${demandes}">
+                    <td class="mono" th:text="${d.transactionId}">TX</td>
+                    <td th:text="${d.taxPayerLegalName}">—</td>
+                    <td class="mono" th:text="${d.nif}">—</td>
+                    <td class="mono" th:text="${d.taxPayerIban}">—</td>
+                    <td><span class="badge" th:classappend="'st-' + ${#strings.toLowerCase(d.statut)}" th:text="${d.decision != null} ? ${d.decision} : ${d.statut}">—</span></td>
+                    <td class="mono" th:text="${d.rejectionReasonCode != null} ? (${d.rejectionReasonCode} + ' · ' + ${d.motifLibelle}) : '—'">—</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(demandes)}">
+                    <td colspan="6" class="empty">Aucune demande reçue.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${canPaiement}">
+        <div class="panel-head">
+            <h2>Ordres de paiement</h2>
+            <span class="count" th:text="${#lists.size(ordres)} + ' opération(s)'">0</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Raison sociale</th>
+                    <th class="num">Montant</th>
+                    <th>Statut</th>
+                    <th>Réf. banque / motif</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${ordres}">
+                    <td class="mono" th:text="${o.transactionId}">PAY</td>
+                    <td th:text="${o.taxPayerLegalName}">—</td>
+                    <td class="num mono" th:text="${o.montantFormate}">—</td>
+                    <td><span class="badge" th:classappend="'st-' + ${#strings.toLowerCase(o.statut)}" th:text="${o.statut}">—</span></td>
+                    <td class="mono" th:text="${o.statut.name() == 'EXECUTED'} ? ${o.transactionIdBank} : (${o.rejectionReasonCode != null} ? (${o.rejectionReasonCode} + ' · ' + ${o.motifLibelle}) : '—')">—</td>
+                    <td class="muted" th:text="${o.dateReception != null} ? ${#temporals.format(o.dateReception,'dd/MM/yyyy HH:mm')} : '—'">—</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ordres)}">
+                    <td colspan="6" class="empty">Aucun ordre de paiement. STT en enverra via POST /notifications (PAYMENT).</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${canAjout}">
+        <div class="panel-head">
+            <h2>Comptes validés</h2>
+            <span class="count" th:text="${#lists.size(comptes)} + ' compte(s)'">0</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Titulaire</th>
+                    <th>NIF</th>
+                    <th>IBAN</th>
+                    <th>Statut</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${comptes}">
+                    <td th:text="${c.titulaire}">—</td>
+                    <td class="mono" th:text="${c.client != null} ? ${c.client.nif} : '—'">—</td>
+                    <td class="mono" th:text="${c.rib}">—</td>
+                    <td><span class="badge" th:classappend="'st-' + ${#strings.toLowerCase(c.statut)}" th:text="${c.statut}">—</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(comptes)}">
+                    <td colspan="4" class="empty">Aucun compte validé. Un compte est créé quand une demande STT est acceptée (OK).</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

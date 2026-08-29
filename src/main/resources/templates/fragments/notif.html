@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Popup de détail + décision, réutilisable. Appel : th:replace="~{fragments/notif :: modal(${motifs})}" -->
+<th:block th:fragment="modal(motifs)">
+<div id="modal" class="modal-overlay" onclick="if(event.target===this) fermerModal()">
+    <div class="modal-box">
+        <button type="button" class="modal-close" onclick="fermerModal()" aria-label="Fermer">&times;</button>
+        <div class="modal-head">
+            <span id="m-type" class="badge">TYPE</span>
+            <h3 id="m-titre">Notification</h3>
+        </div>
+        <dl class="modal-grid">
+            <div><dt>Transaction ID</dt><dd id="m-tx" class="mono">—</dd></div>
+            <div><dt>Statut</dt><dd id="m-statut">—</dd></div>
+            <div><dt>Raison sociale</dt><dd id="m-nom">—</dd></div>
+            <div><dt>NIF</dt><dd id="m-nif" class="mono">—</dd></div>
+            <div class="wide"><dt>IBAN</dt><dd id="m-iban" class="mono">—</dd></div>
+            <div><dt>Téléphone</dt><dd id="m-tel" class="mono">—</dd></div>
+            <div class="pay-only"><dt>NTD</dt><dd id="m-ntd" class="mono">—</dd></div>
+            <div class="pay-only"><dt>Montant</dt><dd id="m-montant" class="mono">—</dd></div>
+            <div class="pay-only wide"><dt>Réf. banque</dt><dd id="m-bank" class="mono">—</dd></div>
+            <div class="wide reject-only"><dt>Motif de rejet</dt><dd id="m-motif">—</dd></div>
+            <div><dt>Date</dt><dd id="m-date">—</dd></div>
+        </dl>
+        <div id="modal-actions" class="modal-actions" style="display:none">
+            <div id="reject-zone" class="reject-zone" style="display:none">
+                <label for="m-motif-select">Motif de rejet</label>
+                <select id="m-motif-select" class="fld">
+                    <option th:each="m : ${motifs}" th:value="${m.code}"
+                            th:text="${m.code} + ' · ' + ${m.libelle}">code</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button type="button" id="btn-ok" class="btn btn-ok" onclick="deciderOk()">Autoriser</button>
+                <button type="button" id="btn-reject" class="btn btn-ko" onclick="montrerRejet()">Rejeter…</button>
+                <button type="button" id="btn-confirm-reject" class="btn btn-ko" style="display:none" onclick="confirmerRejet()">Confirmer le rejet</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="none">
+    var current = { tx: null, type: null, pending: false };
+    function val(x) { return (x && x.length) ? x : '—'; }
+
+    function ouvrirModal(row) {
+        var d = row.dataset;
+        var isPay = d.type === 'PAYMENT';
+        current = { tx: d.tx, type: d.type, pending: d.pending === 'true' };
+
+        var typeEl = document.getElementById('m-type');
+        typeEl.textContent = d.type || '';
+        typeEl.className = 'badge ' + (isPay ? 'type-payment' : 'type-account');
+
+        document.getElementById('m-titre').textContent = isPay ? 'Ordre de paiement' : 'Ajout de compte';
+        document.getElementById('m-tx').textContent = val(d.tx);
+        document.getElementById('m-statut').innerHTML =
+            '<span class="badge st-' + (d.statut || '').toLowerCase() + '">' + val(d.statut) + '</span>';
+        document.getElementById('m-nom').textContent = val(d.nom);
+        document.getElementById('m-nif').textContent = val(d.nif);
+        document.getElementById('m-iban').textContent = val(d.iban);
+        document.getElementById('m-tel').textContent = val(d.tel);
+        document.getElementById('m-ntd').textContent = val(d.ntd);
+        document.getElementById('m-montant').textContent = val(d.montant);
+        document.getElementById('m-bank').textContent = val(d.bank);
+        document.getElementById('m-motif').textContent = val(d.motif);
+        document.getElementById('m-date').textContent = val(d.date);
+
+        document.querySelectorAll('.pay-only').forEach(function (e) { e.style.display = isPay ? '' : 'none'; });
+        document.querySelectorAll('.reject-only').forEach(function (e) { e.style.display = (d.motif && d.motif.length) ? '' : 'none'; });
+
+        var actions = document.getElementById('modal-actions');
+        if (current.pending) {
+            actions.style.display = 'block';
+            document.getElementById('btn-ok').textContent = isPay ? 'Exécuter le paiement' : 'Autoriser le compte';
+            document.getElementById('reject-zone').style.display = 'none';
+            document.getElementById('btn-ok').style.display = '';
+            document.getElementById('btn-reject').style.display = '';
+            document.getElementById('btn-confirm-reject').style.display = 'none';
+        } else {
+            actions.style.display = 'none';
+        }
+        document.getElementById('modal').classList.add('open');
+    }
+
+    function fermerModal() { document.getElementById('modal').classList.remove('open'); }
+
+    function montrerRejet() {
+        document.getElementById('reject-zone').style.display = 'block';
+        document.getElementById('btn-confirm-reject').style.display = '';
+        document.getElementById('btn-ok').style.display = 'none';
+        document.getElementById('btn-reject').style.display = 'none';
+    }
+
+    function deciderOk() { postDecision(current.type === 'PAYMENT' ? 'EXECUTED' : 'AUTHORIZED', null); }
+
+    function confirmerRejet() {
+        var motif = document.getElementById('m-motif-select').value;
+        postDecision('REJECTED', motif);
+    }
+
+    function postDecision(status, motif) {
+        var url = current.type === 'PAYMENT' ? '/decisions/payment' : '/decisions/account';
+        fetch(url, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ transactionId: current.tx, status: status, rejectionReasonCode: motif })
+        })
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); location.reload(); })
+        .catch(function (err) { alert('Erreur : ' + err); });
+    }
+
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermerModal(); });
+</script>
+</th:block>
+
+</body>
+</html>
